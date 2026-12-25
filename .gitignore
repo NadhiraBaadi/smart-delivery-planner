@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+
+# IDEs and Editors
+.idea/
+.vscode/
+
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# Testing and Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+
+# Temporary Files
+*.tmp
+*.log
+*.bak
+*.swp
+
+
+# Generated Results
+results/*.csv
+figures/*.png
+figures/*.jpg
+figures/*.pdf
+
+
+# Generated Reports
+report/*.pdf
+
+
+# Build Files
+build/
+dist/
+*.egg-info/

@@ -1,0 +1,99 @@
+#A1
+import math
+def closestPair(Customers):
+    n = len(Customers)
+    # Step 1: Base case
+    if n < 2:
+        return None, None, -1
+    if n == 2:
+        d = math.hypot(
+            Customers[0].x - Customers[1].x,
+            Customers[0].y - Customers[1].y
+        )
+        return 0, 1, d
+    # Step 2: Sort customers by X coordinate
+    sorted_points = merge_sort(
+        range(n),
+        key=lambda i: (Customers[i].x, Customers[i].y),
+        threshold=16
+    )
+
+    X = [c.x for c in Customers]
+    Y = [c.y for c in Customers]
+
+    buf = [0] * n
+    def D_C(low, high):
+        if high - low <= 2:
+            d = -1
+            C1, C2 = None, None
+            for i in range(low, high + 1):
+                for j in range(i + 1, high + 1):
+                    p = sorted_points[i]
+                    q = sorted_points[j]
+
+                    dist = math.hypot(
+                        X[p] - X[q],
+                        Y[p] - Y[q]
+                    )
+                    if dist < d:
+                        d = dist
+                        C1, C2 = p, q
+            # Sort the group by Y
+            sorted_points[low:high+1] = sorted(
+                sorted_points[low:high+1],
+                key=lambda p: Y[p]
+            )
+            return C1, C2, d
+        mid = (low + high) // 2
+        xm = X[sorted_points[mid]]
+        LC1, LC2, LD = D_C(low, mid)
+        RC1, RC2, RD = D_C(mid + 1, high)
+        if LD <= RD:
+            C1, C2, d = LC1, LC2, LD
+        else:
+            C1, C2, d = RC1, RC2, RD
+        # Step 8: Merge both groups by Y coordinate
+        i = low
+        j = mid + 1
+        k = low
+        while i <= mid and j <= high:
+            if Y[sorted_points[i]] <= Y[sorted_points[j]]:
+                buf[k] = sorted_points[i]
+                i += 1
+            else:
+                buf[k] = sorted_points[j]
+                j += 1
+            k += 1
+        while i <= mid:
+            buf[k] = sorted_points[i]
+            i += 1
+            k += 1
+        while j <= high:
+            buf[k] = sorted_points[j]
+            j += 1
+            k += 1
+        sorted_points[low:high+1] = buf[low:high+1]
+        strip = []
+        for p in sorted_points[low:high+1]:
+            if abs(X[p] - xm) < d:
+                strip.append(p)
+        # Step 10: Check possible crossing pairs
+        m = len(strip)
+        for i in range(m):
+            p = strip[i]
+            for j in range(i + 1, min(i + 8, m)):
+                q = strip[j]
+                if Y[q] - Y[p] >= d:
+                    break
+                dist = math.hypot(
+                    X[p] - X[q],
+                    Y[p] - Y[q]
+                )
+                # Step 11: Update the closest pair
+                if dist < d:
+                    C1, C2 = p, q
+                    d = dist
+        # Step 12: Return the result
+        return C1, C2, d
+    # Start the algorithm
+    return D_C(0, n - 1)
